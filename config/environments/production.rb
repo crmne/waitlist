@@ -20,7 +20,7 @@ Rails.application.configure do
     (ENV["SECRET_KEY_BASE_DUMMY"] && "precompile-only") ||
     raise("SECRET_KEY_BASE_FILE must name a readable file (docs/deployment.md)")
 
-  # Cloudflare terminates TLS; the tunnel reaches the container over HTTP.
+  # A proxy in front terminates TLS and reaches the container over HTTP.
   config.assume_ssl = true
   config.force_ssl = true
   config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }

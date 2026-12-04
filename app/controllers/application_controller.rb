@@ -5,10 +5,12 @@ class ApplicationController < ActionController::Base
 
   private
 
-  # The tunnel is the only way in, so Cloudflare's header names the client.
-  # The address is hashed at once and never stored or logged.
+  # The host's Caddy sets X-Forwarded-For to the client's address, and
+  # kamal-proxy passes it on, so remote_ip names the client. A client's own
+  # CF-Connecting-IP would be its claim, so it isn't read. The address is
+  # hashed at once and never stored or logged.
   def client_bucket
-    address = request.headers["CF-Connecting-IP"].presence || request.remote_ip
+    address = request.remote_ip
     OpenSSL::HMAC.hexdigest("SHA256", ADDRESS_KEY, address.to_s)[0, 32]
   end
 

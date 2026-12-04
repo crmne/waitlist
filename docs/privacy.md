@@ -14,7 +14,7 @@
 | Optional confirmation reminder check, send and failure times for each of two steps | to send at most two reminders before confirmation | with the address, under the same retention |
 | Keyed digest of an address that left, complained or hard-bounced | so an import never adds them back | until they sign up again |
 
-Not stored anywhere: IP addresses, user agents, the page someone came from,
+Not stored by the app: IP addresses, user agents, the page someone came from,
 cookies on public pages, request logs. The rate limiter keeps an HMAC of the
 address, with a key that changes on every restart, in memory for at most ten
 minutes. The spam checks keep nothing: a honeypot field, a signed start time
@@ -35,8 +35,9 @@ product holding it, when the email names none) and keeps only the digest,
 without emailing them; the report itself is not stored. An
 approval email may carry a licence key from the approval webhook; the key is
 never stored or queued here. The owner gets an email for each confirmed signup (the address, answers,
-place and referral count), sent through the same SES account. Cloudflare still processes requests and IPs under its own terms,
-and the SMTP provider handles each email it delivers.
+place and referral count), sent through the same SES account. The web server in front of the app (Caddy, on
+the same host) logs each request, the client's address included, and the
+SMTP provider handles each email it delivers.
 
 An opted-in product sends confirmation reminders after one day and one week
 from signup, at least six days apart, only while the address is unconfirmed.
