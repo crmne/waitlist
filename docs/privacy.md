@@ -53,6 +53,18 @@ activation or usage details and tracks no email opens. Each follow-up has a
 leave link. Existing consent records are never rewritten; new forms disclose
 the follow-ups when the product enables them.
 
+A product that sets `messages` also takes its own site's contact forms
+(`POST /p/PRODUCT/messages`). A message is the writer's address, name and
+answers. The app checks it, sends it to the product's owners as one email
+while the site waits, and keeps nothing: no record, no queued job, no log.
+The rate limiter and the spam checks work as described above, except that
+the address's domain is not looked up. What remains is the email itself, in
+the owners' mailboxes and with the SMTP provider that delivers it. A
+deployment with no SMTP settings writes every email to `storage/mail`
+instead, messages included, so set SMTP before a product takes messages.
+The legal basis and the controller for a message are the product's own, as
+its privacy notice says; this service only carries it.
+
 Legal basis: consent (Art. 6(1)(a) GDPR), confirmed by email. Leaving
 withdraws it and deletes the record at once. Controller: PlentyLabs UG
 (haftungsbeschränkt) & Co. KG.

@@ -1,0 +1,14 @@
+<%= @message.title %>
+
+<% if @message.name.present? -%>
+Name: <%= @message.name %>
+<% end -%>
+Email: <%= @message.email %>
+<% @message.fields.each do |field| -%>
+
+<%= field[:label] %>:
+<%= field[:value].presence || "(no answer)" %>
+<% end -%>
+
+Reply to this email to answer <%= @message.name.presence || @message.email %>.
+This message is not stored on the waitlist server.

@@ -60,6 +60,13 @@ acme:
   signup_campaigns:
     autumn:
       contents: [reel-a, reel-b]
+  messages:
+    to:
+      - founder@acme.example
+      - partner@acme.example
+    forms:
+      contact: Contact
+      check: Fit check
 plain:
   name: Plain
   site_url: https://plain.example

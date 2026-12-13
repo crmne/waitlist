@@ -7,6 +7,11 @@ Rails.application.routes.draw do
   match "p/:product/signups", to: "signups#preflight", via: :options
   get "p/:product/thanks", to: "signups#thanks", as: :product_thanks
 
+  # A product site's own contact forms: JSON in, one email to the owners,
+  # nothing stored (MessagesController).
+  post "p/:product/messages", to: "messages#create", as: :product_messages
+  match "p/:product/messages", to: "messages#preflight", via: :options
+
   # Links from the confirmation email. GET only shows a button, so a mail
   # scanner that follows links can't confirm or delete anyone.
   get "confirm/:token", to: "confirmations#show", as: :confirmation

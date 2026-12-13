@@ -90,16 +90,6 @@ class SignupsController < PublicController
     end
   end
 
-  def allow_cross_origin
-    origin = request.headers["Origin"]
-    return unless @product.allows_origin?(origin)
-    response.headers["Access-Control-Allow-Origin"] = origin
-    response.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS"
-    response.headers["Access-Control-Allow-Headers"] = "Content-Type, Accept"
-    response.headers["Access-Control-Max-Age"] = "86400"
-    response.headers["Vary"] = "Origin"
-  end
-
   # The hosted form may sit in an iframe on the product's own sites only.
   def allow_framing
     response.headers.delete("X-Frame-Options")

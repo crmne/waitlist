@@ -44,6 +44,14 @@
 #                      after_hours (integer 1..168), template and variables.
 #                      Needs on_approve.follow_up_url, which accepts
 #                      POST {reference} and returns {send_follow_up: boolean}.
+#   messages           optional contact forms on the product's own site
+#                      (POST /p/PRODUCT/messages): to (who gets each message)
+#                      and forms (name: the title its email carries), for
+#                      example:
+#                        to: [founder@example.com]
+#                        forms:
+#                          contact: Contact
+#                      A message is emailed, never stored.
 #   analytics          optional cookieless counting with Plausible on the public
 #                      pages (not when framed): plausible_script (the site's
 #                      script URL) and page_url (events are reported under

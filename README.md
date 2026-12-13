@@ -50,6 +50,11 @@ footer), and optionally:
   `on_approve.follow_up_url`. Each step checks eligibility before sending;
   a late first email preserves the configured gap before the second.
   See [the follow-up contract](docs/adr/0005-two-spaced-approval-follow-ups.md).
+- `messages`: contact forms on the product's own site. `to` lists who gets
+  each message, and `forms` names the forms that may send one, each with the
+  title its email carries (`contact: Contact`). A message is emailed to every
+  address in `to` and never stored. See
+  [the message contract](docs/adr/0008-site-messages.md);
 - `analytics`: cookieless counting with Plausible on the public pages
   (`plausible_script`, `page_url`). Events are reported under
   `page_url/form`, `/thanks` and `/confirmed`, never the page's own address
@@ -87,6 +92,18 @@ fixed words leave, never an address, answer, code or time.
   optional `answers`, `ref`, `experiment`, `variant`, `utm_campaign` and
   `utm_content`. Unknown or malformed experiment and campaign pairs are
   ignored. Without JavaScript, link to the hosted form.
+- `POST /p/PRODUCT/messages` takes JSON from a contact form on one of the
+  product's `allowed_origins`: `form` (one of the product's `messages.forms`),
+  `email`, `elapsed_ms`, an empty `website`, and optional `name`, `subject`
+  and `fields`, a list of `{ "label": ..., "value": ... }` in the order to
+  show them (a value is text, or a list of texts). The owners get one email
+  with the writer as Reply-To; nothing is stored or queued. It answers `202`
+  `{"status": "sent"}` once the mail server has taken the email, `422` with
+  `reason: "invalid"` and an `errors` object (`email`, `name`, `subject` or
+  `fields`, each `blank`, `invalid`, `too_long` or `too_many`), `429` with
+  `reason: "limited"` after eight messages in ten minutes from one address,
+  `502` with `reason: "send"` when the mail server refuses, and `404` for a
+  form the product doesn't list. Spam gets the `202` and no email.
 - `/confirm/TOKEN`, `/leave/TOKEN` from the emails. `/leave/TOKEN` is also
   every email's `List-Unsubscribe` address, with RFC 8058 one-click
   (`List-Unsubscribe-Post`): a mail provider's POST leaves at once, with no
@@ -123,4 +140,5 @@ own repository and layers them onto this image (`COPY` into `/rails/deploy`,
 `PRODUCTS_FILE=/rails/deploy/products.yml`). Why it exists: [ADR 0001](docs/adr/0001-self-hosted-waitlist.md),
 [ADR 0002](docs/adr/0002-generic-products-branded-emails.md),
 [ADR 0004](docs/adr/0004-signup-experiment-attribution.md),
-[ADR 0007](docs/adr/0007-ses-feedback-and-one-click-unsubscribe.md).
+[ADR 0007](docs/adr/0007-ses-feedback-and-one-click-unsubscribe.md),
+[ADR 0008](docs/adr/0008-site-messages.md).

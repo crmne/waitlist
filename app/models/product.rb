@@ -21,6 +21,7 @@ class Product < ApplicationRecord
   validates :places_per_referral, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validate :valid_approval_follow_up
   validate :valid_confirmation_reminders
+  validate :valid_messages
 
   # Creates or updates every product in the products file. Never deletes:
   # a product left out of the file keeps its row and its signups.
@@ -52,7 +53,8 @@ class Product < ApplicationRecord
             "reminder_days" => attributes.fetch("reminder_days", 14),
             "analytics" => attributes["analytics"],
             "signup_experiments" => attributes["signup_experiments"],
-            "signup_campaigns" => attributes["signup_campaigns"]
+            "signup_campaigns" => attributes["signup_campaigns"],
+            "messages" => attributes["messages"]
           }.compact
         )
       end
@@ -142,6 +144,12 @@ class Product < ApplicationRecord
     uri = URI.parse(analytics["plausible_script"]) if analytics
     "#{uri.scheme}://#{uri.host}#{":#{uri.port}" unless uri.port == uri.default_port}" if uri
   end
+
+  # Contact forms on the product's own site (MessagesController): who gets
+  # each message, and the forms that may send one, as name => title.
+  def message_recipients = Array(settings.dig("messages", "to")).map(&:to_s)
+
+  def message_forms = settings.dig("messages", "forms") || {}
 
   # The sender's display name, for the footer and headings.
   def sender_name = Mail::Address.new(from_address).display_name.presence || name
@@ -244,6 +252,15 @@ class Product < ApplicationRecord
   end
 
   private
+
+  def valid_messages
+    config = settings["messages"] or return
+    valid = config.is_a?(Hash) && config["to"].is_a?(Array) && config["to"].any? &&
+      config["to"].all? { |address| address.is_a?(String) && address.match?(SiteMessage::EMAIL) } &&
+      config["forms"].is_a?(Hash) && config["forms"].any? &&
+      config["forms"].all? { |name, title| name.is_a?(String) && name.match?(SLUG) && title.is_a?(String) && title.present? }
+    errors.add(:settings, "messages needs to (a list of addresses) and forms (name: title)") unless valid
+  end
 
   def valid_confirmation_reminders
     value = settings["confirmation_reminders"]

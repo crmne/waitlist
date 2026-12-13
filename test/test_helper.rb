@@ -15,6 +15,7 @@ module ActiveSupport
       EmailDomain.resolver = ->(domain) { !NO_MAIL.include?(domain) }
       EmailDomain::CACHE.clear
       SignupsController::RATE_LIMIT_STORE.clear
+      MessagesController::RATE_LIMIT_STORE.clear
       Product.sync!(Rails.root.join("test/fixtures/products.yml"))
       ApprovalWebhook.transport = ->(_uri, _request) { raise "no webhook in this test" }
       Rails.configuration.x.admin_password = "correct horse"

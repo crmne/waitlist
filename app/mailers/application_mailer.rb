@@ -9,7 +9,7 @@ class ApplicationMailer < ActionMailer::Base
 
   def brand = @product.brand
 
-  def branded_mail(to:, subject:, leave: nil, **headers)
+  def branded_mail(to:, subject:, leave: nil, reply_to: @product.reply_to, **headers)
     @leave_url = leave
     @logo_url = brand_file_url(@product.slug, @product.brand["logo"]) if @product.logo_path
     # RFC 8058 one-click: the provider POSTs "List-Unsubscribe=One-Click"
@@ -25,6 +25,6 @@ class ApplicationMailer < ActionMailer::Base
       headers["X-SES-CONFIGURATION-SET"] = configuration_set
       headers["X-SES-MESSAGE-TAGS"] = "product=#{@product.slug}"
     end
-    mail(to:, from: @product.from_address, reply_to: @product.reply_to, subject:, "Auto-Submitted" => "auto-generated", **headers)
+    mail(to:, from: @product.from_address, reply_to:, subject:, "Auto-Submitted" => "auto-generated", **headers)
   end
 end
