@@ -1,0 +1,42 @@
+name: Libraries
+
+# Renovate merges its own pull requests once their checks pass, so this proves
+# that the libraries install on the Ruby a pull request asks for.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Install on this Ruby
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Use one Ruby version everywhere
+        run: |
+          ruby="$(tr -d '[:space:]' < .ruby-version)"
+          for file in $(git ls-files | grep -E '(^|/)Dockerfile$'); do
+            for version in $(sed -nE 's/^ARG RUBY_VERSION="?([0-9.]+).*/\1/p; s|^FROM (docker\.io/library/)?ruby:([0-9.]+).*|\2|p' "$file"); do
+              if [ "$version" != "$ruby" ]; then
+                echo "::error::$file uses Ruby $version, but .ruby-version says $ruby."
+                exit 1
+              fi
+            done
+          done
+
+      - name: Install the libraries
+        run: |
+          ruby="$(tr -d '[:space:]' < .ruby-version)"
+          for directory in .; do
+            docker run --rm --volume "$PWD/$directory:/app:ro" "ruby:$ruby" sh -ec '
+              cp -R /app /tmp/app
+              cd /tmp/app
+              BUNDLE_FROZEN=true bundle install --jobs 4
+            '
+          done
